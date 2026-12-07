@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bharat CropAI - Smart Farming Assistant</title>
+
+    <meta name="description"
+        content="Bharat CropAI helps farmers check mandi prices, historical crop prices and market information.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f8f1;
+            color: #263b2b;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 15px;
+        }
+
+        nav {
+            background: #104c2a;
+            padding: 12px;
+            text-align: right;
+            padding-right: 7%;
+        }
+
+        nav label {
+            color: white;
+            margin-right: 8px;
+        }
+
+        nav select {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        .hero {
+            background: linear-gradient(
+                rgba(13, 80, 39, 0.83),
+                rgba(13, 80, 39, 0.83)
+            ),
+            url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400")
+            center/cover;
+
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h2 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            max-width: 750px;
+            margin: auto;
+            font-size: 17px;
+        }
+
+        .voice-btn {
+            margin-top: 20px;
+            padding: 11px 22px;
+            background: white;
+            color: #176b3a;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #176b3a;
+            margin-bottom: 22px;
+            font-size: 27px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #245b35;
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 13px;
+            border: 1px solid #c9d8c9;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+            width: 100%;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: 2px solid #3a9d5b;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: #198447;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #105d31;
+        }
+
+        .submit-btn:disabled {
+            background: #8aab94;
+            cursor: wait;
+        }
+
+        #result {
+            margin-top: 30px;
+        }
+
+        .loading-message,
+        .result-message,
+        .error-message {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .loading-message {
+            border-left: 5px solid #e2a52b;
+        }
+
+        .result-message {
+            border-left: 5px solid #d99c32;
+        }
+
+        .error-message {
+            border-left: 5px solid #c83e3e;
+        }
+
+        .price-results {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        .price-results h2 {
+            color: #176b3a;
+            margin: 20px 0 15px;
+        }
+
+        .price-results h2:first-child {
+            margin-top: 0;
+        }
+
+        .price-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .price-card {
+            background: #eaf5eb;
+            border: 1px solid #d2e7d4;
+            padding: 20px 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .price-card h3 {
+            color: #28633a;
+            font-size: 15px;
+        }
+
+        .price-card p {
+            color: #13743b;
+            font-size: 23px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .data-note {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f1f6ef;
+            border-radius: 6px;
+            color: #4b654e;
+            font-size: 13px;
+        }
+
+        .chart-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 15px 0 25px;
+        }
+
+        #priceChart {
+            display: block;
+            max-width: 100%;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #dce6dc;
+        }
+
+        th {
+            background: #176b3a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f3f8f1;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 22px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .feature-card .emoji {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card h3 {
+            color: #176b3a;
+            margin-bottom: 8px;
+        }
+
+        footer {
+            margin-top: 50px;
+            background: #104c2a;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        footer p {
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            header h1 {
+                font-size: 24px;
+            }
+
+            .hero h2 {
+                font-size: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .price-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                padding: 18px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>🌾 Bharat CropAI</h1>
+        <p>Smart Crop Price Intelligence for Indian Farmers</p>
+    </header>
+
+    <!-- LANGUAGE SELECTION -->
+    <nav>
+        <label for="language">Choose Language:</label>
+
+        <select id="language" onchange="changeLanguage()">
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिन्दी</option>
+            <option value="te">తెలుగు</option>
+            <option value="ta">தமிழ்</option>
+            <option value="ml">മലയാളം</option>
+        </select>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h2>Empowering Farmers with Smart Market Insights</h2>
+
+        <p>
+            Check reported mandi prices, understand historical
+            price movements and make informed agricultural decisions.
+        </p>
+
+        <button class="voice-btn" onclick="speakWelcome()">
+            🔊 Listen
+        </button>
+    </section>
+
+    <!-- MAIN FORM -->
+    <main class="container">
+
+        <h2 class="section-title">
+            🌱 Check Your Crop Market Price
+        </h2>
+
+        <div class="form-card">
+
+            <div class="form-grid">
+
+                <!-- CROP -->
+                <div class="form-group">
+                    <label for="crop">Select Your Crop</label>
+
+                    <select id="crop" required>
+                        <option value="">-- Select Crop --</option>
+
+                        <option value="Rice">Rice</option>
+                        <option value="Wheat">Wheat</option>
+                        <option value="Maize">Maize</option>
+                        <option value="Jowar">Jowar</option>
+                        <option value="Bajra">Bajra</option>
+                        <option value="Ragi">Ragi</option>
+                        <option value="Barley">Barley</option>
+
+                        <option value="Tomato">Tomato</option>
+                        <option value="Onion">Onion</option>
+                        <option value="Potato">Potato</option>
+                        <option value="Carrot">Carrot</option>
+                        <option value="Cabbage">Cabbage</option>
+                        <option value="Cauliflower">Cauliflower</option>
+                        <option value="Beans">Beans</option>
+                        <option value="Green Chilli">Green Chilli</option>
+                        <option value="Garlic">Garlic</option>
+                        <option value="Turmeric">Turmeric</option>
+
+                        <option value="Cotton">Cotton</option>
+                        <option value="Sugarcane">Sugarcane</option>
+                        <option value="Groundnut">Groundnut</option>
+                        <option value="Soybean">Soybean</option>
+                        <option value="Sunflower">Sunflower</option>
+                        <option value="Mustard">Mustard</option>
+
+                        <option value="Banana">Banana</option>
+                        <option value="Mango">Mango</option>
+                        <option value="Grapes">Grapes</option>
+                        <option value="Orange">Orange</option>
+                        <option value="Lemon">Lemon</option>
+                        <option value="Coconut">Coconut</option>
+
+                       
+
+                    <input
+                        type="text"
+                        id="otherCrop"
+                        placeholder="Enter crop name"
+                        style="display:none;"
+                    >
+                </div>
+
+                <!-- STATE -->
+                <div class="form-group">
+                    <label for="state">Select State</label>
+
+                    <select id="state" required>
+                        <option value="">-- Select State --</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                        <option value="Assam">Assam</option>
+                        <option value="Bihar">Bihar</option>
+                        <option value="Chhattisgarh">Chhattisgarh</option>
+                        <option value="Goa">Goa</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Haryana">Haryana</option>
+                        <option value="Himachal Pradesh">Himachal Pradesh</option>
+                        <option value="Jharkhand">Jharkhand</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Manipur">Manipur</option>
+                        <option value="Meghalaya">Meghalaya</option>
+                        <option value="Mizoram">Mizoram</option>
+                        <option value="Nagaland">Nagaland</option>
+                        <option value="Odisha">Odisha</option>
+                        <option value="Punjab">Punjab</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Sikkim">Sikkim</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Telangana">Telangana</option>
+                        <option value="Tripura">Tripura</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Uttarakhand">Uttarakhand</option>
+                        <option value="West Bengal">West Bengal</option>
+                    </select>
+                </div>
+
+                <!-- DISTRICT -->
+                <div class="form-group">
+                    <label for="district">Enter District</label>
+
+                    <input
+                        type="text"
+                        id="district"
+                        placeholder="Example: Belagavi"
+                        required
+                    >
+                </div>
+
+                <!-- MARKET -->
+                <div class="form-group full-width">
+                    <label for="market">Enter Market / APMC Name</label>
+
+                    <input
+                        type="text"
+                        id="market"
+                        placeholder="Example: Belagavi APMC"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <!-- SUBMIT -->
+            <button
+                type="button"
+                class="submit-btn"
+                id="forecastButton"
+                onclick="getForecast()"
+            >
+                🔍 Get Crop Market Price
+            </button>
+
+        </div>
+
+        <!-- RESULTS -->
+        <section id="result" aria-live="polite"></section>
+
+    </main>
+
+    <!-- FEATURES -->
+    <section class="container">
+
+        <h2 class="section-title">
+            What Bharat CropAI Offers
+        </h2>
+
+        <div class="features">
+
+            <div class="feature-card">
+                <div class="emoji">📊</div>
+                <h3>Market Prices</h3>
+                <p>
+                    View available reported crop prices
+                    from mandi market records.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">📈</div>
+                <h3>Price History</h3>
+                <p>
+                    Understand historical price movements
+                    through a simple graph.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">🗣️</div>
+                <h3>Local Languages</h3>
+                <p>
+                    Use language selection and voice
+                    assistance for easier access.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <h3>🌾 Bharat CropAI</h3>
+
+        <p>
+            Technology for Farmers. Better Information for Agriculture.
+        </p>
+
+        <p>
+            Mandi price records are subject to source availability.
+        </p>
+
+        <p>
+            © 2026 Bharat CropAI | Hackathon Project
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
